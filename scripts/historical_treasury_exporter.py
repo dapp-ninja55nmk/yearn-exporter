@@ -1,15 +1,16 @@
 import logging
 from datetime import datetime, timezone
+
 from yearn.historical_helper import export_historical, time_tracking
+from yearn.treasury.treasury import YearnTreasury
 from yearn.utils import closest_block_after_timestamp
-from yearn.treasury.treasury import Treasury
 
 logger = logging.getLogger('yearn.historical_treasury_exporter')
 
 def main():
     start = datetime.now(tz=timezone.utc)
-    # end: 2020-02-12 first treasury tx
-    end = datetime(2020, 7, 21, tzinfo=timezone.utc)
+    # end: 2020-07-21 first treasury tx
+    end = datetime(2020, 7, 21, 10, 1, tzinfo=timezone.utc)
     export_historical(
         start,
         end,
@@ -20,7 +21,7 @@ def main():
 
 
 def export_chunk(chunk, export_snapshot_func):
-    treasury = Treasury()
+    treasury = YearnTreasury()
     for snapshot in chunk:
         ts = snapshot.timestamp()
         export_snapshot_func(
