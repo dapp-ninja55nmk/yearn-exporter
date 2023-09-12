@@ -19,12 +19,12 @@ logger = logging.getLogger(__name__)
 
 COMPOUNDING = 365
 
-registry = Contract("0x41c914ee0c7e1a5edcd0295623e6dc557b5abf3c") if Network(chain.id) == Network.Optimism else None
+voter = Contract("0x41c914ee0c7e1a5edcd0295623e6dc557b5abf3c") if Network(chain.id) == Network.Optimism else None
 
 @alru_cache
 async def get_staking_pool(underlying: str) -> Optional[Contract]:
     if Network(chain.id) == Network.Optimism:
-        staking_pool = await registry.gauges.coroutine(underlying)
+        staking_pool = await voter.gauges.coroutine(underlying)
         return None if staking_pool == ZERO_ADDRESS else await Contract.coroutine(staking_pool)
         
 async def staking(vault: "Vault", staking_rewards: Contract, samples: ApySamples, block: Optional[int]=None) -> float:
@@ -43,9 +43,6 @@ async def staking(vault: "Vault", staking_rewards: Contract, samples: ApySamples
     
     if end < current_time or total_supply == 0 or rate == 0:
         return Apy("v2:velo_unpopular", gross_apr=0, net_apy=0, fees=fees)
-    # hardcode frxETH-sfrxETH to frxETH-WETH price for now
-    if vault.vault.address == "0xc2626aCEdc27cFfB418680d0307C9178955A4743":
-        pool_price = await magic.get_price("0x3f42Dc59DC4dF5cD607163bC620168f7FF7aB970", block=block, sync=False) 
     else:
         pool_price = await magic.get_price(vault.token.address, block=block, sync=False)
     reward_token = await staking_rewards.rewardToken.coroutine(block_identifier=block) if hasattr(staking_rewards, "rewardToken") else None
